@@ -125,6 +125,7 @@ radial-gradient(600px 300px at 0 100%,rgba(61,107,255,.3),transparent 70%),var(-
 .prose p{margin:0 0 1.15em}.prose strong{color:var(--tx)}.prose a{color:var(--cyan);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(34,211,238,.4)}
 .prose ul,.prose ol{padding-left:1.3em;margin:0 0 1.2em}.prose li{margin:.4em 0}.prose li::marker{color:var(--blue2)}
 .prose blockquote{margin:1.6em 0;padding:18px 22px;border-left:3px solid var(--cyan);background:var(--sf);border-radius:0 12px 12px 0}
+.aff-note{font-size:.9em;color:var(--mu);border:1px solid var(--line);background:var(--sf);border-radius:12px;padding:12px 16px;margin:0 0 1.6em}.aff-note a{color:var(--cyan)}
 .prose blockquote p{margin:0}.prose code{background:var(--sf2);border:1px solid var(--line);padding:.12em .4em;border-radius:6px;font-size:.88em}
 .prose hr{border:0;height:1px;background:var(--line2);margin:2.4em 0}
 .tbl{overflow-x:auto;margin:1.6em 0;border:1px solid var(--line2);border-radius:14px;background:var(--sf)}
