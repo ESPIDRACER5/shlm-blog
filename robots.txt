@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://shlm.cloud/sitemap.xml
