@@ -28,4 +28,5 @@ addEventListener('scroll',chk,{passive:true});setInterval(()=>{if(!shown&&!done)
 pop.querySelectorAll('[data-nl-close]').forEach(b=>b.addEventListener('click',()=>hide('x')));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&shown&&!done)hide('x')});
 pop.querySelector('form').addEventListener('submit',()=>hide('sub'))})();
+document.querySelectorAll('.tc-copy').forEach(b=>b.addEventListener('click',()=>{const el=b.parentNode.querySelector('code'),c=el.textContent;const ok=()=>{const o=b.textContent;b.textContent=b.dataset.done;b.classList.add('ok');setTimeout(()=>{b.textContent=o;b.classList.remove('ok')},1800)};const old=()=>{const r=document.createRange();r.selectNodeContents(el);const sel=getSelection();sel.removeAllRanges();sel.addRange(r);let d=false;try{d=document.execCommand('copy')}catch(e){}if(d)ok()};if(navigator.clipboard&&isSecureContext)navigator.clipboard.writeText(c).then(ok,old);else old()}));
 document.querySelectorAll('.nl-form').forEach(f=>f.addEventListener('submit',()=>{try{localStorage.setItem('shlm_lang',document.documentElement.lang)}catch(e){}}));
