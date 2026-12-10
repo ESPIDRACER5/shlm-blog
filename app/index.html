@@ -85,6 +85,7 @@ td{padding:11px 8px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align
 
 <section id="vAdmin" hidden>
 <div class="stats" id="aStats"></div>
+<div class="card" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h3 style="margin:0">Vistas de YouTube</h3><span class="mono">Se actualizan solas cada día a las 6:00 a. m.</span></div><button class="btn main sm" id="ytSync">Actualizar ahora</button><div id="ytMsg" style="width:100%"></div></div>
 <div class="card" style="margin-bottom:16px"><h3>Clips por revisar</h3><div class="tw"><table><thead><tr><th>Editor</th><th>Campaña</th><th>Red</th><th>Clip</th><th>Vistas</th><th></th></tr></thead><tbody id="adClips"></tbody></table></div></div>
 <div class="card" style="margin-bottom:16px"><h3>Campañas</h3><div class="tw"><table><thead><tr><th>Campaña</th><th>Presupuesto</th><th>Gastado</th><th>Vistas</th><th>Estado</th></tr></thead><tbody id="adCamps"></tbody></table></div></div>
 <div class="card" style="margin-bottom:16px"><h3>Mejores editores</h3><div class="tw"><table><thead><tr><th>Editor</th><th>PayPal</th><th>Vistas</th><th>Por pagar</th></tr></thead><tbody id="adTop"></tbody></table></div></div>
@@ -159,6 +160,10 @@ return"<tr><td>"+esc(k.title)+"<div class=\"bar\"><i style=\"width:"+pc+'%"></i>
 var tot={};ap.forEach(function(x){var t=tot[x.editor_id]=tot[x.editor_id]||{v:0,e:0};t.v+=Number(x.views);t.e+=earn(x)});
 $("adTop").innerHTML=Object.keys(tot).sort(function(a,b){return tot[b].v-tot[a].v}).map(function(id){var p=who(id);return"<tr><td>"+esc(p.name||"—")+" "+esc(p.handle||"")+"</td><td>"+esc(p.paypal_email||"—")+"</td><td>"+n(tot[id].v)+"</td><td>"+usd(tot[id].e)+"</td></tr>"}).join("")||'<tr><td colspan="4" class="empty">Aún sin vistas aprobadas.</td></tr>'}
 
+$("ytSync").onclick=async function(){var b=this;b.disabled=true;b.textContent="Actualizando…";
+var r=await sb.functions.invoke("sync-youtube",{body:{}});b.disabled=false;b.textContent="Actualizar ahora";var d=r.data||{};
+if(r.error){var m=r.error.message;try{var x=await r.error.context.json();m=x.error||m}catch(_){}note("ytMsg","No se pudo actualizar: "+m,1)}
+else if(d.skipped){note("ytMsg",d.message)}else{note("ytMsg","Listo: "+d.updated+" clips actualizados."+(d.missing_videos?" "+d.missing_videos+" videos no se encontraron (privados o borrados).":"")+(d.bad_links?" "+d.bad_links+" enlaces no son de un video.":""));load()}};
 $("fProf").onsubmit=async function(e){e.preventDefault();var r=await sb.from("profiles").update({name:$("pName").value,handle:$("pHandle").value,paypal_email:$("pPay").value}).eq("id",me.id);
 r.error?note("pMsg",r.error.message,1):(note("pMsg","Guardado."),load())};
 $("fCamp").onsubmit=async function(e){e.preventDefault();var r=await sb.from("campaigns").insert({title:$("cTitle").value,advertiser:$("cAdv").value,kind:$("cKind").value,asset_url:$("cAsset").value||null,
