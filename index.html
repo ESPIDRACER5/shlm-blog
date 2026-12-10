@@ -112,8 +112,10 @@ a{color:var(--gold2)}
 
 /* ---------- cinta ---------- */
 .ribbon{border-block:1px solid var(--edge);background:rgba(255,255,255,.02);overflow:hidden;padding:16px 0;transform:rotate(-1.2deg);margin:20px -20px}
-.track{display:flex;gap:42px;width:max-content;animation:marq 30s linear infinite;font-family:'Instrument Serif',Georgia,serif;font-size:1.9rem;font-style:italic;color:var(--mut)}
-.track span:nth-child(odd){color:var(--gold2)}
+.track{display:flex;align-items:center;gap:34px;width:max-content;animation:marq 34s linear infinite;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-weight:800;font-size:2.1rem;text-transform:uppercase;letter-spacing:-.02em;line-height:1}
+.track span{color:transparent;-webkit-text-stroke:1.3px rgba(255,227,163,.75)}
+.track span:nth-child(4n+1){color:var(--gold2);-webkit-text-stroke:0}
+.track span.sep{color:var(--rose);-webkit-text-stroke:0;font-size:1.3rem}
 @keyframes marq{to{transform:translateX(-50%)}}
 
 /* ---------- secciones ---------- */
@@ -212,7 +214,7 @@ footer a{color:var(--mut);margin-left:18px;text-decoration:none}footer a:hover{c
 <div class="hero">
 <div>
 <span class="pill"><span class="dot"></span>Saints Hall · Lane to Main</span>
-<h1>Lleva tu música, película o serie a <span class="scrib"><em class="glow">miles de personas</em><svg viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true"><path d="M4 20 C 70 8, 150 6, 220 14 S 340 24, 396 10"/></svg></span></h1>
+<h1>Lleva tu mensaje a <span class="scrib"><em class="glow">miles de personas</em><svg viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true"><path d="M4 20 C 70 8, 150 6, 220 14 S 340 24, 396 10"/></svg></span></h1>
 <p class="sub">Tú pones el contenido cristiano y el presupuesto. Nuestros editores lo convierten en clips para TikTok, Reels y Shorts. Solo pagas por vistas reales.</p>
 <div class="ctas"><a class="btn main" href="#unirme" data-tab="artista">Lanzar mi campaña <span class="arrow">→</span></a><a class="btn glass" href="#unirme" data-tab="editor">Soy editor: quiero ganar</a></div>
 <p class="motto">Shine His Light to the Masses ✦</p>
@@ -229,8 +231,8 @@ footer a{color:var(--mut);margin-left:18px;text-decoration:none}footer a:hover{c
 </main>
 
 <div class="ribbon" aria-hidden="true"><div class="track">
-<span>Música</span><span>✦</span><span>Cine</span><span>✦</span><span>Series</span><span>✦</span><span>Alabanza</span><span>✦</span><span>Tráileres</span><span>✦</span><span>Estrenos</span><span>✦</span><span>Lane to Main</span><span>✦</span>
-<span>Música</span><span>✦</span><span>Cine</span><span>✦</span><span>Series</span><span>✦</span><span>Alabanza</span><span>✦</span><span>Tráileres</span><span>✦</span><span>Estrenos</span><span>✦</span><span>Lane to Main</span><span>✦</span>
+<span>Música</span><span class="sep">✦</span><span>Cine</span><span class="sep">✦</span><span>Series</span><span class="sep">✦</span><span>Alabanza</span><span class="sep">✦</span><span>Tráileres</span><span class="sep">✦</span><span>Influencers</span><span class="sep">✦</span><span>Empresas</span><span class="sep">✦</span><span>Estrenos</span><span class="sep">✦</span><span>Lane to Main</span><span class="sep">✦</span>
+<span>Música</span><span class="sep">✦</span><span>Cine</span><span class="sep">✦</span><span>Series</span><span class="sep">✦</span><span>Alabanza</span><span class="sep">✦</span><span>Tráileres</span><span class="sep">✦</span><span>Influencers</span><span class="sep">✦</span><span>Empresas</span><span class="sep">✦</span><span>Estrenos</span><span class="sep">✦</span><span>Lane to Main</span><span class="sep">✦</span>
 </div></div>
 
 <section id="como"><div class="wrap">
