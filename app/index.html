@@ -77,7 +77,10 @@ td{padding:11px 8px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align
 
 <section id="vClips" hidden><div class="card tw"><table><thead><tr><th>Campaña</th><th>Red</th><th>Clip</th><th>Vistas</th><th>Estado</th><th>Ganado</th></tr></thead><tbody id="myClips"></tbody></table></div></section>
 
-<section id="vProf" hidden><div class="card" style="max-width:560px"><form id="fProf">
+<section id="vProf" hidden>
+<div class="card" style="max-width:560px;margin-bottom:16px"><h3>Redes conectadas</h3><p style="color:var(--mut);margin-top:0">Conecta tus cuentas para que las vistas de tus clips se actualicen solas cada día. YouTube no necesita conexión.</p>
+<div id="socials"></div><div id="sMsg"></div></div>
+<div class="card" style="max-width:560px"><form id="fProf">
 <label for="pName">Nombre</label><input id="pName">
 <label for="pHandle">Tu cuenta principal (@usuario)</label><input id="pHandle">
 <label for="pPay">Correo de PayPal para tus pagos</label><input id="pPay" type="email">
@@ -85,7 +88,7 @@ td{padding:11px 8px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align
 
 <section id="vAdmin" hidden>
 <div class="stats" id="aStats"></div>
-<div class="card" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h3 style="margin:0">Vistas de YouTube</h3><span class="mono">Se actualizan solas cada día a las 6:00 a. m.</span></div><button class="btn main sm" id="ytSync">Actualizar ahora</button><div id="ytMsg" style="width:100%"></div></div>
+<div class="card" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><h3 style="margin:0">Vistas automáticas</h3><span class="mono">YouTube, TikTok e Instagram · cada día 6:00 a. m.</span></div><button class="btn main sm" id="ytSync">Actualizar ahora</button><div id="ytMsg" style="width:100%"></div></div>
 <div class="card" style="margin-bottom:16px"><h3>Clips por revisar</h3><div class="tw"><table><thead><tr><th>Editor</th><th>Campaña</th><th>Red</th><th>Clip</th><th>Vistas</th><th></th></tr></thead><tbody id="adClips"></tbody></table></div></div>
 <div class="card" style="margin-bottom:16px"><h3>Campañas</h3><div class="tw"><table><thead><tr><th>Campaña</th><th>Presupuesto</th><th>Gastado</th><th>Vistas</th><th>Estado</th></tr></thead><tbody id="adCamps"></tbody></table></div></div>
 <div class="card" style="margin-bottom:16px"><h3>Mejores editores</h3><div class="tw"><table><thead><tr><th>Editor</th><th>PayPal</th><th>Vistas</th><th>Por pagar</th></tr></thead><tbody id="adTop"></tbody></table></div></div>
@@ -143,7 +146,17 @@ var r=await sb.from("clips").insert({campaign_id:f.dataset.c,editor_id:me.id,pla
 out.innerHTML=r.error?'<div class="msg err">'+esc(/duplicate|unique/.test(r.error.message)?"Ese clip ya está inscrito.":r.error.message)+"</div>":'<div class="msg">Clip inscrito. Lo revisaremos pronto.</div>';if(!r.error){f.querySelector("input").value="";load()}}});
 $("myClips").innerHTML=clips.length?clips.map(function(x){var k=camps.find(function(c){return c.id===x.campaign_id})||{};
 return"<tr><td>"+esc(k.title||"—")+"</td><td>"+esc(x.platform)+'</td><td><a href="'+esc(x.url)+'" target="_blank" rel="noopener">Ver</a></td><td>'+n(x.views)+'</td><td><span class="st '+x.status+'">'+x.status+"</span></td><td>"+usd(earn(x))+"</td></tr>"}).join(""):'<tr><td colspan="6" class="empty">Aún no inscribes clips.</td></tr>';
+var sa=(await sb.from("social_accounts").select("*").eq("user_id",me.id)).data||[];
+$("socials").innerHTML=[["tiktok","TikTok"],["instagram","Instagram"]].map(function(p){var a=sa.find(function(x){return x.platform===p[0]});
+return'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--edge)"><div><b>'+p[1]+"</b><br><span class=\"mono\">"+(a?"Conectada"+(a.username?" · "+esc(a.username):"")+(a.last_error?" · Reconecta":""):"Sin conectar")+"</span></div>"
++(a?'<button class="btn ghost sm" data-dis="'+a.id+'">Desconectar</button>':'<button class="btn main sm" data-con="'+p[0]+'">Conectar '+p[1]+"</button>")+"</div>"}).join("");
+document.querySelectorAll("[data-con]").forEach(function(b){b.onclick=async function(){b.disabled=true;var r=await sb.functions.invoke("social-start",{body:{platform:b.dataset.con}});b.disabled=false;
+if(r.data&&r.data.url){location.href=r.data.url;return}var m="No se pudo conectar.";try{m=(await r.error.context.json()).error||m}catch(_){}note("sMsg",m,1)}});
+document.querySelectorAll("[data-dis]").forEach(function(b){b.onclick=async function(){await sb.from("social_accounts").delete().eq("id",b.dataset.dis);load()}});
 if(prof.role==="admin"){show("tAdmin",true);loadAdmin()}}
+(function(){var q=new URLSearchParams(location.search);if(q.get("connected")||q.get("connect_error")){var ok=q.get("connected");
+setTimeout(function(){document.querySelector('#tabs button[data-v="vProf"]').click();note("sMsg",ok?"¡Listo! Tu cuenta de "+(ok==="tiktok"?"TikTok":"Instagram")+" quedó conectada.":"No se completó la conexión. Inténtalo de nuevo.",!ok)},800);
+history.replaceState(null,"",location.pathname)}})();
 
 async function loadAdmin(){
 var all=(await sb.from("clips").select("*").order("created_at",{ascending:false})).data||[];
@@ -163,7 +176,8 @@ $("adTop").innerHTML=Object.keys(tot).sort(function(a,b){return tot[b].v-tot[a].
 $("ytSync").onclick=async function(){var b=this;b.disabled=true;b.textContent="Actualizando…";
 var r=await sb.functions.invoke("sync-youtube",{body:{}});b.disabled=false;b.textContent="Actualizar ahora";var d=r.data||{};
 if(r.error){var m=r.error.message;try{var x=await r.error.context.json();m=x.error||m}catch(_){}note("ytMsg","No se pudo actualizar: "+m,1)}
-else if(d.skipped){note("ytMsg",d.message)}else{note("ytMsg","Listo: "+d.updated+" clips actualizados."+(d.missing_videos?" "+d.missing_videos+" videos no se encontraron (privados o borrados).":"")+(d.bad_links?" "+d.bad_links+" enlaces no son de un video.":""));load()}};
+else{var s=(await sb.functions.invoke("sync-social",{body:{}})).data||{};
+note("ytMsg","YouTube: "+(d.skipped?"actualizado hace poco":(d.updated||0)+" clips")+" · TikTok/Instagram: "+(s.updated||0)+" clips"+(s.no_account?" · "+s.no_account+" sin cuenta conectada":"")+(s.not_found?" · "+s.not_found+" no encontrados":""));load()}};
 $("fProf").onsubmit=async function(e){e.preventDefault();var r=await sb.from("profiles").update({name:$("pName").value,handle:$("pHandle").value,paypal_email:$("pPay").value}).eq("id",me.id);
 r.error?note("pMsg",r.error.message,1):(note("pMsg","Guardado."),load())};
 $("fCamp").onsubmit=async function(e){e.preventDefault();var r=await sb.from("campaigns").insert({title:$("cTitle").value,advertiser:$("cAdv").value,kind:$("cKind").value,asset_url:$("cAsset").value||null,
