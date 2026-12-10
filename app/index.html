@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel · SHLM Creators</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#070b16">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#070b16;--gold:#f5c26b;--gold2:#ffe3a3;--rose:#ff7a59;--sky:#5fd4ff;--violet:#8b7bff;--ok:#58ff9a;--txt:#f4f1ea;--mut:#9aa3b8;--glass:rgba(255,255,255,.05);--edge:rgba(255,255,255,.1)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font-family:'Bricolage Grotesque',system-ui,sans-serif;background:radial-gradient(ellipse at 20% -10%,rgba(245,194,107,.18),transparent 50%),radial-gradient(ellipse at 100% 30%,rgba(139,123,255,.16),transparent 50%),var(--bg);background-attachment:fixed;color:var(--txt);line-height:1.55;min-height:100vh}
+h1,h2,h3{font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:0 0 .5em}em{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;color:var(--gold2)}
+a{color:var(--gold2)}.mono{font-family:'DM Mono',monospace;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;color:var(--txt);text-decoration:none;font-weight:800}.logo i{font-family:'Instrument Serif',serif;font-weight:400;font-size:1.25rem;color:var(--gold2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:999px;border:0;font:600 .95rem 'Bricolage Grotesque',sans-serif;cursor:pointer;text-decoration:none;transition:transform .2s}
+.btn:hover{transform:translateY(-2px)}.btn.main{color:#1a1206;background:linear-gradient(120deg,var(--gold2),var(--gold) 40%,var(--rose))}
+.btn.ghost{color:var(--txt);background:var(--glass);border:1px solid var(--edge)}.btn.sm{padding:7px 13px;font-size:.82rem}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--edge);border-radius:22px;padding:24px}
+input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--edge);background:rgba(7,11,22,.7);color:var(--txt);font:inherit}
+input:focus,select:focus{outline:0;border-color:var(--gold)}
+label{font-size:.85rem;color:var(--mut);display:block;margin:10px 0 6px}
+.auth{max-width:440px;margin:8vh auto}.auth h1{font-size:2.3rem}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:10px 0 26px}@media(max-width:800px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat b{display:block;font-size:2rem;letter-spacing:-.03em}.stat.g b{color:var(--gold2)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}.tabs button{background:transparent;border:1px solid var(--edge);color:var(--mut);padding:9px 16px;border-radius:999px;font:600 .9rem 'Bricolage Grotesque';cursor:pointer}
+.tabs button.on{background:var(--gold);color:#1a1206;border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.camp h3{font-size:1.3rem;margin-bottom:.2em}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{font-family:'DM Mono',monospace;font-size:.72rem;padding:4px 9px;border-radius:8px;border:1px solid var(--edge);color:var(--gold2)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}th{text-align:left;font-family:'DM Mono',monospace;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:400;padding:10px 8px;border-bottom:1px solid var(--edge)}
+td{padding:11px 8px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle}.tw{overflow-x:auto}
+.st{font-family:'DM Mono',monospace;font-size:.72rem;padding:3px 8px;border-radius:6px}.st.pendiente{background:rgba(245,194,107,.15);color:var(--gold2)}.st.aprobado{background:rgba(88,255,154,.12);color:var(--ok)}.st.rechazado{background:rgba(255,122,89,.15);color:var(--rose)}
+.msg{padding:12px 14px;border-radius:12px;margin:12px 0;font-size:.92rem;background:rgba(95,212,255,.08);border:1px solid rgba(95,212,255,.25)}
+.msg.err{background:rgba(255,122,89,.1);border-color:rgba(255,122,89,.35)}
+.bar{height:6px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--rose))}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:600px){.row2{grid-template-columns:1fr}}
+.empty{color:var(--mut);text-align:center;padding:30px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a class="logo" href="/">SHLM <i>Creators</i></a><div id="who" hidden><span class="mono" id="whoName"></span> <button class="btn ghost sm" id="out">Salir</button></div></div>
+
+<div id="off" class="auth card" hidden><h1>Panel en <em>preparación</em></h1><p style="color:var(--mut)">Muy pronto podrás crear tu cuenta aquí. Mientras tanto, escríbenos desde la <a href="/#unirme">página principal</a>.</p></div>
+
+<!-- acceso -->
+<div id="auth" class="auth" hidden>
+<div class="card">
+<span class="mono">Panel de editores</span>
+<h1 style="margin-top:10px">Entra a tu <em>cuenta</em></h1>
+<p style="color:var(--mut);margin-top:0" id="aHint">Entra con tu correo y contraseña.</p>
+<form id="fAuth"><div id="aNameBox" hidden><label for="aName">Tu nombre</label><input id="aName" placeholder="Nombre o @usuario"></div>
+<label for="aMail">Correo</label><input id="aMail" type="email" required placeholder="tu@correo.com" autocomplete="email">
+<label for="aPass">Contraseña</label><input id="aPass" type="password" required minlength="8" autocomplete="current-password" placeholder="Mínimo 8 caracteres">
+<button class="btn main" style="width:100%;margin-top:16px" id="aBtn">Entrar →</button></form>
+<p style="text-align:center;margin:16px 0 0;color:var(--mut)"><span id="aSwTxt">¿Eres nuevo?</span> <a href="#" id="aSw">Crear cuenta</a></p>
+<div id="aMsg"></div>
+</div></div>
+
+<!-- panel -->
+<div id="app" hidden>
+<h1 style="font-size:2.4rem">Hola, <em id="hName"></em></h1>
+<div class="stats">
+<div class="card stat"><span class="mono">Vistas aprobadas</span><b id="sViews">0</b></div>
+<div class="card stat"><span class="mono">Clips</span><b id="sClips">0</b></div>
+<div class="card stat"><span class="mono">Pendientes</span><b id="sPend">0</b></div>
+<div class="card stat g"><span class="mono">Ganado (estimado)</span><b id="sEarn">$0.00</b></div>
+</div>
+<div class="tabs" id="tabs"><button class="on" data-v="vCamp">Campañas</button><button data-v="vClips">Mis clips</button><button data-v="vProf">Mi perfil</button><button data-v="vAdmin" id="tAdmin" hidden>Administrar</button></div>
+
+<section id="vCamp"><div class="grid" id="camps"></div></section>
+
+<section id="vClips" hidden><div class="card tw"><table><thead><tr><th>Campaña</th><th>Red</th><th>Clip</th><th>Vistas</th><th>Estado</th><th>Ganado</th></tr></thead><tbody id="myClips"></tbody></table></div></section>
+
+<section id="vProf" hidden><div class="card" style="max-width:560px"><form id="fProf">
+<label for="pName">Nombre</label><input id="pName">
+<label for="pHandle">Tu cuenta principal (@usuario)</label><input id="pHandle">
+<label for="pPay">Correo de PayPal para tus pagos</label><input id="pPay" type="email">
+<button class="btn main" style="margin-top:16px">Guardar</button><div id="pMsg"></div></form></div></section>
+
+<section id="vAdmin" hidden>
+<div class="stats" id="aStats"></div>
+<div class="card" style="margin-bottom:16px"><h3>Clips por revisar</h3><div class="tw"><table><thead><tr><th>Editor</th><th>Campaña</th><th>Red</th><th>Clip</th><th>Vistas</th><th></th></tr></thead><tbody id="adClips"></tbody></table></div></div>
+<div class="card" style="margin-bottom:16px"><h3>Campañas</h3><div class="tw"><table><thead><tr><th>Campaña</th><th>Presupuesto</th><th>Gastado</th><th>Vistas</th><th>Estado</th></tr></thead><tbody id="adCamps"></tbody></table></div></div>
+<div class="card" style="margin-bottom:16px"><h3>Mejores editores</h3><div class="tw"><table><thead><tr><th>Editor</th><th>PayPal</th><th>Vistas</th><th>Por pagar</th></tr></thead><tbody id="adTop"></tbody></table></div></div>
+<div class="card"><h3>Nueva campaña</h3><form id="fCamp">
+<div class="row2"><div><label>Título</label><input id="cTitle" required></div><div><label>Anunciante</label><input id="cAdv" required></div></div>
+<div class="row2"><div><label>Tipo</label><select id="cKind"><option value="musica">Música</option><option value="cine">Cine</option><option value="series">Series</option><option value="influencer">Influencer</option><option value="empresa">Empresa</option><option value="otro">Otro</option></select></div>
+<div><label>Enlace al material</label><input id="cAsset" placeholder="https://"></div></div>
+<div class="row2"><div><label>Presupuesto para editores (USD, mín. 200)</label><input id="cBud" type="number" min="200" step="1" required></div><div><label>Pago por 1,000 vistas (USD)</label><input id="cCpm" type="number" min="0.01" step="0.01" required></div></div>
+<label>Instrucciones para editores</label><textarea id="cDesc" rows="3"></textarea>
+<button class="btn main" style="margin-top:16px">Crear campaña</button><div id="cMsg"></div></form></div>
+</section>
+</div>
+</div>
+
+<script>
+(function(){
+var URL_="https://pcdkjgdpvwuhjflgehzk.supabase.co",KEY="sb_publishable_eOzi9hCmhIfwPdSo3Q781g_YICrgqDR";
+var $=function(i){return document.getElementById(i)},show=function(id,on){$(id).hidden=!on};
+if(!URL_||URL_.indexOf("{{")===0||!window.supabase){show("off",true);return}
+var sb=supabase.createClient(URL_,KEY),me=null,prof=null,camps=[],clips=[];
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var n=function(x){return Number(x||0).toLocaleString("en-US")},usd=function(c){return"$"+(c/100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})};
+var earn=function(cl){var c=camps.find(function(k){return k.id===cl.campaign_id});return cl.status==="aprobado"&&c?Math.floor(cl.views*c.cpm_cents/1000):0};
+var note=function(id,t,err){$(id).innerHTML='<div class="msg'+(err?" err":"")+'">'+esc(t)+"</div>"};
+var platOf=function(u){return /tiktok\.com/.test(u)?"tiktok":/instagram\.com/.test(u)?"instagram":/(youtube\.com|youtu\.be)/.test(u)?"youtube":null};
+
+var signup=false;
+$("aSw").onclick=function(e){e.preventDefault();signup=!signup;show("aNameBox",signup);$("aBtn").textContent=signup?"Crear mi cuenta →":"Entrar →";
+$("aSwTxt").textContent=signup?"¿Ya tienes cuenta?":"¿Eres nuevo?";$("aSw").textContent=signup?"Entrar":"Crear cuenta";
+$("aHint").textContent=signup?"Crea tu cuenta de editor en segundos.":"Entra con tu correo y contraseña.";$("aPass").autocomplete=signup?"new-password":"current-password";$("aMsg").innerHTML=""};
+$("fAuth").onsubmit=async function(e){e.preventDefault();var em=$("aMail").value.trim(),pw=$("aPass").value,r;
+r=signup?await sb.auth.signUp({email:em,password:pw,options:{data:{name:$("aName").value.trim()||em.split("@")[0]}}}):await sb.auth.signInWithPassword({email:em,password:pw});
+if(r.error){var m=r.error.message;note("aMsg",/Invalid login/i.test(m)?"Correo o contraseña incorrectos.":/already registered/i.test(m)?"Ese correo ya tiene cuenta. Toca \"Entrar\".":m,1)}
+else if(signup&&!r.data.session){note("aMsg","Cuenta creada. Revisa tu correo para confirmarla y luego entra.")}};
+$("out").onclick=async function(){await sb.auth.signOut();location.reload()};
+document.querySelectorAll("#tabs button").forEach(function(b){b.onclick=function(){document.querySelectorAll("#tabs button").forEach(function(x){x.classList.toggle("on",x===b)});
+["vCamp","vClips","vProf","vAdmin"].forEach(function(v){show(v,v===b.dataset.v)})}});
+
+async function load(){
+var p=await sb.from("profiles").select("*").eq("id",me.id).single();prof=p.data||{};
+var c=await sb.from("campaigns").select("*").order("created_at",{ascending:false});camps=c.data||[];
+var q=await sb.from("clips").select("*").eq("editor_id",me.id).order("created_at",{ascending:false});clips=q.data||[];
+$("hName").textContent=prof.name||me.email;$("whoName").textContent=me.email;show("who",true);
+$("pName").value=prof.name||"";$("pHandle").value=prof.handle||"";$("pPay").value=prof.paypal_email||"";
+var ap=clips.filter(function(x){return x.status==="aprobado"});
+$("sViews").textContent=n(ap.reduce(function(s,x){return s+Number(x.views)},0));$("sClips").textContent=clips.length;
+$("sPend").textContent=clips.filter(function(x){return x.status==="pendiente"}).length;$("sEarn").textContent=usd(clips.reduce(function(s,x){return s+earn(x)},0));
+var act=camps.filter(function(k){return k.status==="activa"});
+$("camps").innerHTML=act.length?act.map(function(k){return '<div class="card camp"><span class="mono">'+esc(k.kind)+" · "+esc(k.advertiser)+'</span><h3>'+esc(k.title)+'</h3><div class="chips"><span class="chip">'+usd(k.cpm_cents)+' / 1,000 vistas</span><span class="chip">Presupuesto '+usd(k.budget_cents)+'</span></div>'
++(k.description?'<p style="color:var(--mut);margin:.4em 0">'+esc(k.description)+'</p>':"")+(k.asset_url?'<p><a href="'+esc(k.asset_url)+'" target="_blank" rel="noopener">Descargar material →</a></p>':"")
++'<form data-c="'+k.id+'" class="fClip"><label>Enlace de tu clip (TikTok, Instagram o YouTube)</label><input required placeholder="https://"><button class="btn main sm" style="margin-top:10px">Inscribir clip</button><div></div></form></div>'}).join(""):'<div class="empty card">Todavía no hay campañas activas. Te avisaremos cuando abra la primera.</div>';
+document.querySelectorAll(".fClip").forEach(function(f){f.onsubmit=async function(e){e.preventDefault();var u=f.querySelector("input").value.trim(),pl=platOf(u),out=f.querySelector("div");
+if(!pl){out.innerHTML='<div class="msg err">El enlace debe ser de TikTok, Instagram o YouTube.</div>';return}
+var r=await sb.from("clips").insert({campaign_id:f.dataset.c,editor_id:me.id,platform:pl,url:u});
+out.innerHTML=r.error?'<div class="msg err">'+esc(/duplicate|unique/.test(r.error.message)?"Ese clip ya está inscrito.":r.error.message)+"</div>":'<div class="msg">Clip inscrito. Lo revisaremos pronto.</div>';if(!r.error){f.querySelector("input").value="";load()}}});
+$("myClips").innerHTML=clips.length?clips.map(function(x){var k=camps.find(function(c){return c.id===x.campaign_id})||{};
+return"<tr><td>"+esc(k.title||"—")+"</td><td>"+esc(x.platform)+'</td><td><a href="'+esc(x.url)+'" target="_blank" rel="noopener">Ver</a></td><td>'+n(x.views)+'</td><td><span class="st '+x.status+'">'+x.status+"</span></td><td>"+usd(earn(x))+"</td></tr>"}).join(""):'<tr><td colspan="6" class="empty">Aún no inscribes clips.</td></tr>';
+if(prof.role==="admin"){show("tAdmin",true);loadAdmin()}}
+
+async function loadAdmin(){
+var all=(await sb.from("clips").select("*").order("created_at",{ascending:false})).data||[];
+var people=(await sb.from("profiles").select("*")).data||[];var who=function(id){return people.find(function(p){return p.id===id})||{}};
+var ap=all.filter(function(x){return x.status==="aprobado"}),tv=ap.reduce(function(s,x){return s+Number(x.views)},0),owe=ap.reduce(function(s,x){return s+earn(x)},0);
+$("aStats").innerHTML='<div class="card stat"><span class="mono">Editores</span><b>'+people.length+'</b></div><div class="card stat"><span class="mono">Vistas totales</span><b>'+n(tv)+'</b></div><div class="card stat"><span class="mono">Clips por revisar</span><b>'+all.filter(function(x){return x.status==="pendiente"}).length+'</b></div><div class="card stat g"><span class="mono">Total a editores</span><b>'+usd(owe)+"</b></div>";
+$("adClips").innerHTML=all.filter(function(x){return x.status!=="rechazado"}).map(function(x){var k=camps.find(function(c){return c.id===x.campaign_id})||{};
+return"<tr><td>"+esc(who(x.editor_id).name||"—")+"</td><td>"+esc(k.title||"—")+"</td><td>"+x.platform+'</td><td><a href="'+esc(x.url)+'" target="_blank" rel="noopener">Ver</a> <span class="st '+x.status+'">'+x.status+'</span></td><td><input type="number" min="0" value="'+x.views+'" data-v="'+x.id+'" style="width:120px;padding:7px"></td><td><button class="btn main sm" data-ok="'+x.id+'">Guardar y aprobar</button> <button class="btn ghost sm" data-no="'+x.id+'">Rechazar</button></td></tr>'}).join("")||'<tr><td colspan="6" class="empty">Nada por revisar.</td></tr>';
+document.querySelectorAll("[data-ok]").forEach(function(b){b.onclick=async function(){var id=b.dataset.ok,v=Number(document.querySelector('[data-v="'+id+'"]').value||0);
+await sb.from("clips").update({views:v,status:"aprobado",views_checked_at:new Date().toISOString()}).eq("id",id);await sb.from("view_snapshots").insert({clip_id:id,views:v});load()}});
+document.querySelectorAll("[data-no]").forEach(function(b){b.onclick=async function(){await sb.from("clips").update({status:"rechazado"}).eq("id",b.dataset.no);load()}});
+$("adCamps").innerHTML=camps.map(function(k){var cs=ap.filter(function(x){return x.campaign_id===k.id}),sp=cs.reduce(function(s,x){return s+earn(x)},0),pc=Math.min(100,Math.round(sp/k.budget_cents*100));
+return"<tr><td>"+esc(k.title)+"<div class=\"bar\"><i style=\"width:"+pc+'%"></i></div></td><td>'+usd(k.budget_cents)+"</td><td>"+usd(sp)+" ("+pc+"%)</td><td>"+n(cs.reduce(function(s,x){return s+Number(x.views)},0))+"</td><td>"+esc(k.status)+"</td></tr>"}).join("")||'<tr><td colspan="5" class="empty">Sin campañas.</td></tr>';
+var tot={};ap.forEach(function(x){var t=tot[x.editor_id]=tot[x.editor_id]||{v:0,e:0};t.v+=Number(x.views);t.e+=earn(x)});
+$("adTop").innerHTML=Object.keys(tot).sort(function(a,b){return tot[b].v-tot[a].v}).map(function(id){var p=who(id);return"<tr><td>"+esc(p.name||"—")+" "+esc(p.handle||"")+"</td><td>"+esc(p.paypal_email||"—")+"</td><td>"+n(tot[id].v)+"</td><td>"+usd(tot[id].e)+"</td></tr>"}).join("")||'<tr><td colspan="4" class="empty">Aún sin vistas aprobadas.</td></tr>'}
+
+$("fProf").onsubmit=async function(e){e.preventDefault();var r=await sb.from("profiles").update({name:$("pName").value,handle:$("pHandle").value,paypal_email:$("pPay").value}).eq("id",me.id);
+r.error?note("pMsg",r.error.message,1):(note("pMsg","Guardado."),load())};
+$("fCamp").onsubmit=async function(e){e.preventDefault();var r=await sb.from("campaigns").insert({title:$("cTitle").value,advertiser:$("cAdv").value,kind:$("cKind").value,asset_url:$("cAsset").value||null,
+budget_cents:Math.round($("cBud").value*100),cpm_cents:Math.round($("cCpm").value*100),description:$("cDesc").value||null});
+r.error?note("cMsg",r.error.message,1):(note("cMsg","Campaña creada."),e.target.reset(),load())};
+
+sb.auth.onAuthStateChange(function(_e,s){var u=s&&s.user;if(u&&(!me||me.id!==u.id)){me=u;show("auth",false);show("app",true);load()}else if(!u){me=null;show("app",false);show("auth",true)}});
+})();
+</script>
+</body>
+</html>
